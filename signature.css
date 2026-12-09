@@ -37,3 +37,11 @@ body.signature-ui .signature-legacy-sheet :is([style*="#1d1d1f"],[style*="#111"]
 body.signature-ui .signature-legacy-sheet table [style*="background:#1d1d1f;color:#fff"],body.signature-ui .signature-legacy-sheet th[style*="background:#1d1d1f;color:#fff"]{background-color:var(--sig-accent)!important;color:var(--sig-on)!important;border-color:var(--sig-line)!important}
 body.signature-ui .signature-legacy-sheet :is([style*="background:#fff7ed"],[style*="background:#fffbeb"],[style*="background:#f8f1e5"],[style*="background:#fbf6ea"]){background-color:var(--sig-input)!important;border-color:var(--sig-line)!important}
 body.signature-ui .signature-legacy-sheet :is(input,select,textarea){background-color:var(--sig-input)!important;color:var(--sig-ink)!important;border-color:var(--sig-line)!important}
+
+/* Signature r2 — native print must stay light even when the Obsidian theme is
+   active. The themed body rule above has higher specificity than the legacy
+   #printCss rule, so it would otherwise keep the page background dark. */
+@media print{
+html body.signature-ui.signature-ui.signature-ui,html body.signature-ui.signature-ui.signature-ui.theme-dark{background:#fff!important;color:#111!important;color-scheme:light!important}
+html body.signature-ui.signature-ui.signature-ui #receipt{background:#fff!important;color:#111!important}
+}

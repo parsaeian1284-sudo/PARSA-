@@ -95,6 +95,18 @@ test('Signature r2 themes legacy JS overlays inside the visual layer only', () =
   }
 });
 
+test('native print keeps a light page background in the night theme', () => {
+  const styles = fs.readFileSync(path.join(ROOT, 'signature.css'), 'utf8');
+  const decl = styles.indexOf('html body.signature-ui.signature-ui.signature-ui.theme-dark{background:#fff!important');
+  assert.ok(decl > -1, 'print override for the themed body is missing');
+  const block = styles.lastIndexOf('@media print{', decl);
+  assert.ok(block > -1 && block < decl, 'the override must live inside @media print');
+  assert.ok(/color-scheme:light!important/.test(styles.slice(decl, decl + 220)),
+    'print must switch form controls to light');
+  assert.ok(/#receipt\{background:#fff!important/.test(styles.slice(decl, decl + 400)),
+    'the receipt container must stay white too');
+});
+
 test('runtime tagging targets legacy bottom sheets but not white document hosts', async () => {
   const { seed, bootPage } = require('./harness');
   const { window } = await bootPage(seed());
