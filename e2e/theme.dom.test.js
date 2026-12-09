@@ -107,6 +107,23 @@ test('native print keeps a light page background in the night theme', () => {
     'the receipt container must stay white too');
 });
 
+test('readability fixes stay in the visual layer and never leak into print', () => {
+  const styles = fs.readFileSync(path.join(ROOT, 'signature.css'), 'utf8');
+  const must = [
+    [/:is\(\.btn-danger[^{]*\{[^}]*background-color:#b91c1c/, 'danger button keeps a solid red background'],
+    [/\.load-bar-meta|--load-tx:var\(--sig-muted\)/, 'loading labels are no longer forced white'],
+    [/tr\.dsize td/, 'size-band rows get readable ink'],
+    [/\.item-row :is\(label/, 'legacy light item rows get dark ink'],
+    [/\.dband\{filter:brightness/, 'daily report band is dimmed for white labels'],
+    [/theme-dark :is\(#dailyTableWrap,#tab-daily\) tbody td/, 'plain report rows are themed in the night mode'],
+    [/theme-dark :is\(#tab-daily, \.daily-table-wrap, \.table-wrap\) tr\.dsize/, 'daily size rows are themed'],
+  ];
+  for (const [re, why] of must) assert.ok(re.test(styles), why + ' (missing rule)');
+  const printBlock = styles.slice(styles.lastIndexOf('@media print{'));
+  assert.ok(!/dband\{filter/.test(printBlock), 'report band styling must not be injected into print');
+  assert.ok(/#fff!important/.test(printBlock), 'print must stay white');
+});
+
 test('runtime tagging targets legacy bottom sheets but not white document hosts', async () => {
   const { seed, bootPage } = require('./harness');
   const { window } = await bootPage(seed());
