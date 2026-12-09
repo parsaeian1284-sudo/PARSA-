@@ -22,7 +22,23 @@ const menu=document.createElement('button');menu.id='signature-menu';menu.type='
 const shade=document.createElement('button');shade.type='button';shade.className='signature-drawer-shade';shade.setAttribute('aria-label','بستن منو');shade.tabIndex=-1;body.appendChild(shade);
 function close(){body.classList.remove('signature-drawer');menu.setAttribute('aria-expanded','false')}menu.onclick=()=>{const open=body.classList.toggle('signature-drawer');menu.setAttribute('aria-expanded',String(open));if(open)document.querySelector('.bottom-nav button')?.focus()};shade.onclick=()=>{close();menu.focus()};document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&body.classList.contains('signature-drawer')){close();menu.focus()}});
 const badge='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10L16 3Z" stroke="currentColor" stroke-width="1.2"/><path d="m10 21 6-12 6 12M12.5 17h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="7" r="3" fill="currentColor"/><path d="M25 5.5v3M23.5 7h3" stroke="var(--sig-accent)" stroke-width=".8"/></svg><span>دستیار</span>';
-function assistantIcon(){const f=document.getElementById('aiFab');if(f&&!f.dataset.signature){f.dataset.signature='1';f.innerHTML=badge;f.title='AMIN Assist — دستیار انبار'}}assistantIcon();const mo=new MutationObserver(()=>{assistantIcon();ensureFonts()});mo.observe(body,{childList:true,subtree:true});
+function assistantIcon(){const f=document.getElementById('aiFab');if(f&&!f.dataset.signature){f.dataset.signature='1';f.innerHTML=badge;f.title='AMIN Assist — دستیار انبار'}}assistantIcon();
+// Legacy overlays are built in app.js / addons.js with hardcoded light-theme
+// inline colors and no class. Tag only their sheet so the visual layer can theme
+// them; print hosts and white full-screen document previews are left untouched.
+function themeLegacySheet(node){
+  if(!node||node.nodeType!==1||node.parentNode!==document.body||node.tagName!=='DIV')return;
+  if(node.style.position!=='fixed')return;
+  if(!/^rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,/.test(node.style.background||''))return;
+  const sheet=node.firstElementChild;
+  if(!sheet||sheet.tagName!=='DIV')return;
+  // Browsers may keep the authored "#fff" or serialize it to rgb(255,255,255).
+  const authored=sheet.getAttribute('style')||'';
+  const computed=(sheet.style&&sheet.style.backgroundColor)||'';
+  if(!/background:\s*#fff\b/.test(authored)&&!/255\s*,\s*255\s*,\s*255/.test(computed))return;
+  sheet.classList.add('signature-legacy-sheet');
+}
+const mo=new MutationObserver(records=>{assistantIcon();ensureFonts();for(const r of records)for(const n of r.addedNodes)themeLegacySheet(n)});mo.observe(body,{childList:true,subtree:true});
 // Shared document stylesheet for native print and existing HTML-to-PDF/image paths.
 const docCSS=`
 .amin-document{direction:rtl;background:#fff!important;color:#172b35!important;padding:7mm!important;box-sizing:border-box;font-size:12px;line-height:1.8}

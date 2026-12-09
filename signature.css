@@ -26,3 +26,14 @@ html body.signature-ui.signature-ui.signature-ui{--paper:var(--sig-bg);--surface
 :root body.signature-ui.signature-ui.signature-ui .nav-btn.active{color:var(--sig-ink)!important;background:var(--sig-active)!important;border:1px solid var(--sig-line)!important}
 :root body.signature-ui.signature-ui.signature-ui #aiFab svg{color:inherit!important;filter:none!important}
 :root body.signature-ui.signature-ui.signature-ui :is(.btn-primary,.chip.active){background:var(--sig-accent)!important;color:var(--sig-on)!important;border-color:var(--sig-line)!important}
+
+/* Signature r2 — legacy bottom sheets built by app.js/addons.js keep hardcoded
+   light-theme inline colors. The visual layer tags them at runtime (see
+   signature.js) and overrides only those hardcoded values here; semantic
+   status colors such as green/red stock deltas are intentionally preserved.
+   Print documents (.amin-document) are not affected. */
+body.signature-ui .signature-legacy-sheet{background-color:var(--sig-card)!important;color:var(--sig-ink)!important;border:1px solid var(--sig-line)!important;border-radius:8px!important;box-shadow:none!important}
+body.signature-ui .signature-legacy-sheet :is([style*="#1d1d1f"],[style*="#111"],[style*="#555"],[style*="#666"],[style*="#6b6b70"],[style*="#6b7280"]):not([style*="background:#1d1d1f"]){color:var(--sig-ink)!important}
+body.signature-ui .signature-legacy-sheet table [style*="background:#1d1d1f;color:#fff"],body.signature-ui .signature-legacy-sheet th[style*="background:#1d1d1f;color:#fff"]{background-color:var(--sig-accent)!important;color:var(--sig-on)!important;border-color:var(--sig-line)!important}
+body.signature-ui .signature-legacy-sheet :is([style*="background:#fff7ed"],[style*="background:#fffbeb"],[style*="background:#f8f1e5"],[style*="background:#fbf6ea"]){background-color:var(--sig-input)!important;border-color:var(--sig-line)!important}
+body.signature-ui .signature-legacy-sheet :is(input,select,textarea){background-color:var(--sig-input)!important;color:var(--sig-ink)!important;border-color:var(--sig-line)!important}

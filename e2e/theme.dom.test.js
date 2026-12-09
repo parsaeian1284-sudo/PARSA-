@@ -80,4 +80,45 @@ test('Signature r2 disables legacy automatic theme switching and hides its contr
     'legacy automatic theme control must be hidden');
 });
 
+test('Signature r2 themes legacy JS overlays inside the visual layer only', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'signature.js'), 'utf8');
+  const styles = fs.readFileSync(path.join(ROOT, 'signature.css'), 'utf8');
+  assert.ok(/function themeLegacySheet\(/.test(js), 'runtime tagging of legacy sheets is missing');
+  assert.ok(/themeLegacySheet\(n\)/.test(js), 'the body observer does not tag newly added overlays');
+  assert.ok(/body\.signature-ui \.signature-legacy-sheet\{[^}]*var\(--sig-card\)/.test(styles),
+    'legacy sheet background is not tied to the active theme');
+  assert.ok(/\[style\*="#1d1d1f"\]/.test(styles), 'hardcoded dark text is not overridden');
+  assert.ok(/\.amin-document/.test(js), 'print documents must keep their own white stylesheet');
+  for (const f of ['app.js', 'addons.js']) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.ok(!/signature-legacy-sheet/.test(src), 'operational code must not depend on the visual layer');
+  }
+});
+
+test('runtime tagging targets legacy bottom sheets but not white document hosts', async () => {
+  const { seed, bootPage } = require('./harness');
+  const { window } = await bootPage(seed());
+  const doc = window.document;
+  const mk = (bg) => {
+    const ov = doc.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:' + bg + ';z-index:100005;display:flex';
+    const sheet = doc.createElement('div');
+    sheet.setAttribute('style', 'background:#fff;border-radius:18px 18px 0 0;padding:14px');
+    ov.appendChild(sheet);
+    doc.body.appendChild(ov);
+    return sheet;
+  };
+  const legacy = mk('rgba(0,0,0,.45)');
+  const documentHost = mk('#ffffff');
+  await new Promise(r => setTimeout(r, 0)); // let the MutationObserver flush
+  assert.ok(legacy.classList.contains('signature-legacy-sheet'), 'legacy overlay was not tagged');
+  // jsdom does not fully resolve var() + !important in getComputedStyle, so we
+  // verify the CSS selector actually matches instead of asserting a colour value.
+  assert.ok(legacy.matches('body.signature-ui .signature-legacy-sheet'),
+    'the theme rule selector does not match the tagged sheet');
+  assert.ok(!documentHost.classList.contains('signature-legacy-sheet'),
+    'white document/print host must stay light');
+  window.close();
+});
+
 test.after(() => setTimeout(() => process.exit(0), 50));
