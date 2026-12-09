@@ -80,4 +80,74 @@ test('Signature r2 disables legacy automatic theme switching and hides its contr
     'legacy automatic theme control must be hidden');
 });
 
+test('Signature r2 themes legacy JS overlays inside the visual layer only', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'signature.js'), 'utf8');
+  const styles = fs.readFileSync(path.join(ROOT, 'signature.css'), 'utf8');
+  assert.ok(/function themeLegacySheet\(/.test(js), 'runtime tagging of legacy sheets is missing');
+  assert.ok(/themeLegacySheet\(n\)/.test(js), 'the body observer does not tag newly added overlays');
+  assert.ok(/body\.signature-ui \.signature-legacy-sheet\{[^}]*var\(--sig-card\)/.test(styles),
+    'legacy sheet background is not tied to the active theme');
+  assert.ok(/\[style\*="#1d1d1f"\]/.test(styles), 'hardcoded dark text is not overridden');
+  assert.ok(/\.amin-document/.test(js), 'print documents must keep their own white stylesheet');
+  for (const f of ['app.js', 'addons.js']) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.ok(!/signature-legacy-sheet/.test(src), 'operational code must not depend on the visual layer');
+  }
+});
+
+test('native print keeps a light page background in the night theme', () => {
+  const styles = fs.readFileSync(path.join(ROOT, 'signature.css'), 'utf8');
+  const decl = styles.indexOf('html body.signature-ui.signature-ui.signature-ui.theme-dark{background:#fff!important');
+  assert.ok(decl > -1, 'print override for the themed body is missing');
+  const block = styles.lastIndexOf('@media print{', decl);
+  assert.ok(block > -1 && block < decl, 'the override must live inside @media print');
+  assert.ok(/color-scheme:light!important/.test(styles.slice(decl, decl + 220)),
+    'print must switch form controls to light');
+  assert.ok(/#receipt\{background:#fff!important/.test(styles.slice(decl, decl + 400)),
+    'the receipt container must stay white too');
+});
+
+test('readability fixes stay in the visual layer and never leak into print', () => {
+  const styles = fs.readFileSync(path.join(ROOT, 'signature.css'), 'utf8');
+  const must = [
+    [/:is\(\.btn-danger[^{]*\{[^}]*background-color:#b91c1c/, 'danger button keeps a solid red background'],
+    [/\.load-bar-meta|--load-tx:var\(--sig-muted\)/, 'loading labels are no longer forced white'],
+    [/tr\.dsize td/, 'size-band rows get readable ink'],
+    [/\.item-row :is\(label/, 'legacy light item rows get dark ink'],
+    [/\.dband\{filter:brightness/, 'daily report band is dimmed for white labels'],
+    [/theme-dark :is\(#dailyTableWrap,#tab-daily\) tbody td/, 'plain report rows are themed in the night mode'],
+    [/theme-dark :is\(#tab-daily, \.daily-table-wrap, \.table-wrap\) tr\.dsize/, 'daily size rows are themed'],
+  ];
+  for (const [re, why] of must) assert.ok(re.test(styles), why + ' (missing rule)');
+  const printBlock = styles.slice(styles.lastIndexOf('@media print{'));
+  assert.ok(!/dband\{filter/.test(printBlock), 'report band styling must not be injected into print');
+  assert.ok(/#fff!important/.test(printBlock), 'print must stay white');
+});
+
+test('runtime tagging targets legacy bottom sheets but not white document hosts', async () => {
+  const { seed, bootPage } = require('./harness');
+  const { window } = await bootPage(seed());
+  const doc = window.document;
+  const mk = (bg) => {
+    const ov = doc.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:' + bg + ';z-index:100005;display:flex';
+    const sheet = doc.createElement('div');
+    sheet.setAttribute('style', 'background:#fff;border-radius:18px 18px 0 0;padding:14px');
+    ov.appendChild(sheet);
+    doc.body.appendChild(ov);
+    return sheet;
+  };
+  const legacy = mk('rgba(0,0,0,.45)');
+  const documentHost = mk('#ffffff');
+  await new Promise(r => setTimeout(r, 0)); // let the MutationObserver flush
+  assert.ok(legacy.classList.contains('signature-legacy-sheet'), 'legacy overlay was not tagged');
+  // jsdom does not fully resolve var() + !important in getComputedStyle, so we
+  // verify the CSS selector actually matches instead of asserting a colour value.
+  assert.ok(legacy.matches('body.signature-ui .signature-legacy-sheet'),
+    'the theme rule selector does not match the tagged sheet');
+  assert.ok(!documentHost.classList.contains('signature-legacy-sheet'),
+    'white document/print host must stay light');
+  window.close();
+});
+
 test.after(() => setTimeout(() => process.exit(0), 50));
