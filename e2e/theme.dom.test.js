@@ -71,4 +71,13 @@ test('پنجره‌ی سلامت از کلاس استفاده می‌کند، ن
   assert.ok(!/background:#fff;color:#1d1d1f;border-radius:18px 18px 0 0/.test(js), 'رنگ ثابت قدیمی هنوز داخل تابع است');
 });
 
+test('Signature r2 disables legacy automatic theme switching and hides its control', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'signature.js'), 'utf8');
+  const styles = fs.readFileSync(path.join(ROOT, 'signature.css'), 'utf8');
+  assert.ok(/localStorage\.setItem\(['"]themeAuto['"],['"]0['"]\)/.test(js),
+    'legacy auto-theme preference must be disabled in Signature r2');
+  assert.ok(/[^{}]*#autoThemeBtn[^{}]*\{[^}]*display:none!important/.test(styles),
+    'legacy automatic theme control must be hidden');
+});
+
 test.after(() => setTimeout(() => process.exit(0), 50));
