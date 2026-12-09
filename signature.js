@@ -2,6 +2,9 @@
 (function(){
 'use strict';
 const body=document.body;body.classList.add('signature-ui');
+// Signature r2 exposes only explicit day/night themes. The legacy auto-theme
+// interval can otherwise switch the active theme underneath this UI.
+localStorage.setItem('themeAuto','0');
 const stored=localStorage.getItem('amin_signature_theme');if(stored)body.classList.toggle('theme-dark',stored==='night');
 body.classList.remove('emerald');
 const themeGuard=new MutationObserver(()=>{if(body.classList.contains('emerald'))body.classList.remove('emerald');updateThemeLabel()});themeGuard.observe(body,{attributes:true,attributeFilter:['class']});
