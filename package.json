@@ -4,18 +4,18 @@
   "private": true,
   "description": "انبار کاشی امین میبد — PWA مدیریت موجودی، حواله و بارگیری",
   "scripts": {
-    "test": "node --test \"test/*.test.js\" && node --test \"e2e/*.dom.test.js\"",
-    "test:e2e": "node --test \"e2e/*.dom.test.js\"",
-    "check": "node --check app.js && node --check addons.js && node --check scanner.js && node --check assistant.js && node --check api/assistant.js && node --check sw.js && node --check logo.js && node --check cloud-config.js && node --check lib/stock.js && node --check lib/health.js && node --check lib/assistant.js",
+    "test": "node --test",
+    "test:e2e": "node --test e2e/*.dom.test.js",
+    "test:unit": "node --test test/*.test.js",
+    "check": "node --check app.js && node --check addons.js && node --check scanner.js && node --check assistant.js && node --check api/assistant.js && node --check sw.js && node --check logo.js && node --check cloud-config.js && node --check lib/stock.js && node --check lib/health.js && node --check lib/assistant.js && node --check signature.js",
     "serve": "python3 -m http.server 8080",
     "verify": "npm run check && npm test",
-    "verify:all": "npm run check && npm test",
-    "test:unit": "node --test \"test/*.test.js\""
+    "verify:all": "npm run check && npm test"
   },
   "engines": {
-    "node": ">=18"
+    "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
   },
   "devDependencies": {
-    "jsdom": "^29.1.1"
+    "jsdom": "29.1.1"
   }
 }
